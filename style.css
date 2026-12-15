@@ -1,0 +1,13 @@
+body {
+  margin: 0;
+  background: #141211;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+canvas {
+  max-width: 100vw;
+  max-height: 100vh;
+}
