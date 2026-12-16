@@ -1,16 +1,15 @@
 body {
   margin: 0;
   background: #141211;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
+  overflow: hidden;
 }
 
 canvas {
-  display: block;
-  width: 120vw;
-  height: 100vh;
-  margin-left: -10vw;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 120vh;
+  height: 100vw;
+  transform: translate(-50%, -50%) rotate(90deg);
   cursor: none;
 }
