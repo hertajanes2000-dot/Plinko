@@ -8,11 +8,22 @@ const ctx = document.getElementById('c').getContext('2d');
 const bg = new Image(); bg.src = 'taust.jpg';
 function pt(x,y){ x*=2; y*=2; const w=M[2][0]*x+M[2][1]*y+M[2][2];
   return [(M[0][0]*x+M[0][1]*y+M[0][2])/w, (M[1][0]*x+M[1][1]*y+M[1][2])/w]; }
-let balls, seq, n, timer, phase, t;
+let balls, seq, n, phase, t;
+// Kell: iga minuti :30 hakkab ketas kukkuma ja jõuab täisminutil alla.
+let hourStart, lastNow;
+const spawnTime = k => hourStart + (k*60 + PAUSE)*1000;
+
 function reset(){
   seq=[...Array(LEFT_CAP).fill('L'),...Array(RIGHT_CAP).fill('R')];
   for(let i=seq.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[seq[i],seq[j]]=[seq[j],seq[i]];}
-  seq.push('M'); balls=[]; n=0; timer=0; piles={L:[],R:[]}; phase='fill'; t=0;
+  seq.push('M'); balls=[]; n=0; piles={L:[],R:[]}; phase='fill'; t=0;
+  const d=new Date(); d.setMinutes(0,0,0); hourStart=d.getTime(); lastNow=Date.now();
+  // selle tunni juba möödunud minutid on kohe all
+  while(n<LEFT_CAP+RIGHT_CAP && Date.now()>=spawnTime(n)+FALL_TIME*1000){
+    const s=seq[n], [x,y]=landing(s);
+    balls.push({s, x, y, gx:x, gy:y, state:'rest', col:COL[n%4], rot:Math.random()*7});
+    n++;
+  }
 }
 const COL=['#b88a55','#8e2f28','#e9e2d0','#8b8a86'];
 let piles;
@@ -49,18 +60,19 @@ function path(s){
 }
 function spawn(){
   const s=seq[n], pts=path(s);
-  balls.push({s, pts, x:pts[0][0], y:pts[0][1], age:0, state:'fall', col:COL[n%4], rot:Math.random()*7});
+  balls.push({s, pts, x:pts[0][0], y:pts[0][1], born:spawnTime(n), state:'fall', col:COL[n%4], rot:Math.random()*7});
   n++;
 }
 function update(dt){
+  // kui kell hüppab (nt Pi saab pärast käivitust õige aja), loe seis uuesti
+  if(Math.abs(Date.now()-lastNow)>5000) reset();
+  lastNow=Date.now();
   if(phase==='fill'){
-    
-    if(balls.every(p=>p.state==='rest')) timer+=dt;
-    if(n<seq.length && timer>=PAUSE){ timer=0; spawn(); }
+    while(n<seq.length && Date.now()>=spawnTime(n)) spawn();
   }
   for(const p of balls){
     if(p.state==='fall'){
-      p.age+=dt;
+      p.age=(Date.now()-p.born)/1000;
       const f=Math.min(1,p.age/FALL_TIME)*(p.pts.length-1), i=Math.min(f|0,p.pts.length-2), u=f-i;
       const x=p.pts[i][0]+(p.pts[i+1][0]-p.pts[i][0])*u;
       p.rot+=(x-p.x)*.08; p.x=x; p.y=p.pts[i][1]+(p.pts[i+1][1]-p.pts[i][1])*u;
